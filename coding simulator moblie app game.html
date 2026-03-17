@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coding Simulator Game</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: monospace;
+    background: #0d1117;
+    color: #00ff9c;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+header {
+    background: #161b22;
+    padding: 10px;
+    text-align: center;
+    font-size: 18px;
+    border-bottom: 1px solid #30363d;
+}
+
+#terminal {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+
+.line { margin: 5px 0; }
+
+#input-area {
+    display: flex;
+    border-top: 1px solid #30363d;
+}
+
+input {
+    flex: 1;
+    padding: 15px;
+    background: #0d1117;
+    border: none;
+    color: #00ff9c;
+    font-size: 16px;
+    outline: none;
+}
+
+button {
+    padding: 15px;
+    background: #238636;
+    border: none;
+    color: white;
+    font-weight: bold;
+}
+
+.ai-btn {
+    background: #6f42c1;
+}
+
+.challenge { color: #58a6ff; }
+.error { color: #ff4d4d; }
+.success { color: #3fb950; }
+.ai { color: #f2cc60; }
+
+footer {
+    background: #161b22;
+    text-align: center;
+    padding: 5px;
+    font-size: 12px;
+    border-top: 1px solid #30363d;
+}
+</style>
+</head>
+
+<body>
+
+<header>💻 Coding Simulator Game + AI</header>
+
+<div id="terminal"></div>
+
+<div id="input-area">
+    <input type="text" id="commandInput" placeholder="Type code or 'ai: help me'...">
+    <button onclick="runCommand()">Run</button>
+    <button class="ai-btn" onclick="useAI()">AI</button>
+</div>
+
+<footer>Score: <span id="score">0</span></footer>
+
+<script>
+const terminal = document.getElementById("terminal");
+const input = document.getElementById("commandInput");
+const scoreDisplay = document.getElementById("score");
+
+let score = 0;
+let level = 0;
+
+const challenges = [
+    { question: "Print 'Hello World'", answer: "print('Hello World')" },
+    { question: "Create a variable x = 5", answer: "x=5" },
+    { question: "Print the variable x", answer: "print(x)" },
+    { question: "Create a function named hello", answer: "def hello()" },
+    { question: "Write a comment", answer: "#" }
+];
+
+function addLine(text, className="") {
+    const div = document.createElement("div");
+    div.className = "line " + className;
+    div.textContent = text;
+    terminal.appendChild(div);
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function showChallenge() {
+    if (level < challenges.length) {
+        addLine("Challenge: " + challenges[level].question, "challenge");
+    } else {
+        addLine("🎉 You completed all challenges!", "success");
+    }
+}
+
+// 🧠 Fake AI generator
+function generateAIResponse(prompt) {
+    prompt = prompt.toLowerCase();
+
+    if (prompt.includes("hello world")) return "Try: print('Hello World')";
+    if (prompt.includes("variable")) return "You can do: x = 5";
+    if (prompt.includes("print")) return "Use: print(x)";
+    if (prompt.includes("function")) return "Try: def hello():";
+    if (prompt.includes("comment")) return "Use: # This is a comment";
+
+    return "AI Suggestion: Try breaking the problem into smaller steps.";
+}
+
+function runCommand() {
+    const userInput = input.value.trim();
+    if (!userInput) return;
+
+    addLine("> " + userInput);
+
+    // AI command
+    if (userInput.startsWith("ai:")) {
+        const prompt = userInput.replace("ai:", "").trim();
+        const response = generateAIResponse(prompt);
+        addLine("🤖 " + response, "ai");
+        input.value = "";
+        return;
+    }
+
+    if (level >= challenges.length) {
+        addLine("Game completed. Restart to play again.");
+        input.value = "";
+        return;
+    }
+
+    const correctAnswer = challenges[level].answer;
+
+    if (userInput.includes(correctAnswer)) {
+        addLine("✅ Correct!", "success");
+        score += 10;
+        level++;
+        scoreDisplay.textContent = score;
+        showChallenge();
+    } else {
+        addLine("❌ Incorrect, try again.", "error");
+    }
+
+    input.value = "";
+}
+
+// AI button helper
+function useAI() {
+    if (level < challenges.length) {
+        const hint = generateAIResponse(challenges[level].question);
+        addLine("🤖 Hint: " + hint, "ai");
+    } else {
+        addLine("🤖 You've already completed everything!", "ai");
+    }
+}
+
+// Enter key support
+input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") runCommand();
+});
+
+// Start game
+addLine("Welcome to Coding Simulator!");
+addLine("Type code to complete challenges.");
+addLine("Use 'ai: your question' for help 🤖");
+showChallenge();
+</script>
+
+</body>
+</html>
